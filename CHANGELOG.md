@@ -1,5 +1,46 @@
 # Changelog
 
+## [3.1.3] (2026-12-07)
+
+
+### Bug Fixes
+
+* **vault:** drop an internal compartment name from a comment
+
+## [3.1.2] (2026-12-07)
+
+
+### Bug Fixes
+
+* **clients:** stop the SDK retrying 409 under the removal queue
+* **deps:** update module github.com/oracle/oci-go-sdk/v65 to v65.132.0
+* **vault:** keep scheduled deletion times clear of OCI's window bounds
+
+## [3.1.1] (2026-11-16)
+
+
+### Bug Fixes
+
+* **deps:** update module github.com/oracle/oci-go-sdk/v65 to v65.130.0
+* **deps:** update module golang.org/x/sync to v0.25.0
+
+## [3.1.0] (2026-11-01)
+
+
+### Features
+
+* **resources:** judge a bucket's contents by the bucket's tags
+
+## [3.0.1] (2026-10-26)
+
+
+### Bug Fixes
+
+* **deps:** update module github.com/oracle/oci-go-sdk/v65 to v65.126.2
+* **deps:** update module github.com/oracle/oci-go-sdk/v65 to v65.128.0
+* **deps:** update module github.com/sirupsen/logrus to v1.10.2
+* **deps:** update module golang.org/x/sync to v0.24.0
+
 ## [3.0.0] (2026-10-11)
 
 

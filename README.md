@@ -129,6 +129,11 @@ and OKE/load-balancer/NAT-gateway cleanup inside it can take minutes. Enabling t
 (180, at the fixed 5-second run-sleep interval) already satisfies this floor; lowering it below
 the floor while `--delete-compartments` is set refuses the run before any API call.
 
+A delete that OCI answers with 409 is retried by the queue once per round, not by the SDK
+underneath it, so a round stays close to the run-sleep interval and the budget above is real
+wall-clock time. A resource that stays in 409 longer than that, such as a security list still
+attached to a protected subnet, ends the run as a leftover instead of holding it open.
+
 The target compartment and its whole in-scope subtree are deleted **bottom-up, deepest-first** —
 every descendant compartment's own removal completes (or exhausts its retry budget) before the
 next level up is even attempted, and the operator's original target is always last. This means a
@@ -369,15 +374,16 @@ perfectly well be used through `eu-frankfurt-1`.
 `settings` (protect-by-tag, minimum age, vault deletion window, compartment deletion) and
 per-compartment `filters` are optional; `config.example.yaml` documents both inline.
 
-**Objects carry no tags, so protect-by-tag cannot reach them.** In OCI, freeform and defined
-tags exist on the bucket, never on the objects inside it. `settings.protect.tags` therefore
-protects a `Bucket` and leaves every `ObjectVersion` in it listed for deletion — the bucket
-survives, its contents do not, which is worse than either outcome on purpose. Objects are
-excluded by filtering `ObjectVersion` on its `bucket` property instead. Tag namespaces are a
-different problem again: deleting one cascades through every tag definition and value under
-it, including tags on resources outside the run's compartment, so they are excluded by type
-rather than scoped by filter. [`config.protect.example.yaml`](./config.protect.example.yaml)
-is a worked example of all three.
+**A bucket's tags protect what is inside it.** In OCI, freeform and defined tags exist on the
+bucket, never on its objects, multipart uploads, pre-authenticated requests, retention rules or
+replication policies. Each of those is judged by its bucket's tags, so `settings.protect.tags`
+keeps a tagged bucket and its contents together rather than leaving an empty bucket behind.
+Releases before this one protected the bucket alone, so older configs filter `ObjectVersion` on
+its `bucket` property as well; that filter still works and is no longer needed. Tag namespaces
+are a different problem: deleting one cascades through every tag definition and value under it,
+including tags on resources outside the run's compartment, so they are excluded by type rather
+than scoped by filter. [`config.protect.example.yaml`](./config.protect.example.yaml) is a
+worked example of both.
 
 ## Usage
 
